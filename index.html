@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <title>مفاجأة خاصة</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: radial-gradient(circle at top, #ffe5ec, #fff0f3 65%);
+      color: #590d22;
+      text-align: center;
+      padding: 50px 20px;
+      margin: 0;
+      overflow-x: hidden;
+      transition: background 1.2s ease;
+    }
+    body.unlocked-bg {
+      background: radial-gradient(circle at center, #ffccd5, #fff0f3 70%);
+    }
+    .box {
+      background: rgba(255, 255, 255, 0.95);
+      max-width: 450px;
+      margin: auto;
+      padding: 30px;
+      border-radius: 18px;
+      box-shadow: 0 10px 30px rgba(201, 24, 74, 0.15);
+    }
+    input {
+      width: 90%;
+      padding: 11px;
+      margin: 10px 0;
+      border: 1px solid #ffb3c1;
+      border-radius: 10px;
+      font-size: 16px;
+      text-align: center;
+    }
+    button {
+      background-color: #c9184a;
+      color: white;
+      border: none;
+      padding: 12px 20px;
+      border-radius: 10px;
+      font-size: 15px;
+      cursor: pointer;
+      margin: 6px;
+      transition: transform 0.2s ease, background-color 0.2s ease;
+    }
+    button:hover {
+      background-color: #a4133c;
+      transform: translateY(-2px);
+    }
+    #error-msg {
+      color: #a4133c;
+      margin-top: 15px;
+      font-size: 14px;
+      min-height: 20px;
+    }
+    #secret-content {
+      display: none;
+    }
+    .envelopes {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin: 20px 0;
+    }
+    .envelope-box {
+      margin-top: 15px;
+      padding: 18px;
+      background: #fff0f3;
+      border-radius: 12px;
+      text-align: right;
+      line-height: 1.8;
+    }
+
+    /* شاشة الانتظار السينمائية */
+    #intro-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(35, 6, 17, 0.92);
+      color: #fff0f3;
+      z-index: 9998;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 16px;
+      animation: overlayFade 0.6s ease forwards;
+    }
+    .pulse-heart {
+      font-size: 72px;
+      animation: heartbeat 0.9s infinite;
+    }
+    .intro-text {
+      font-size: 22px;
+      letter-spacing: 0.5px;
+    }
+
+    /* اهتزاز خفيف عند الخطأ */
+    .shake {
+      animation: shakeBox 0.4s ease;
+    }
+    @keyframes shakeBox {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-8px); }
+      75% { transform: translateX(8px); }
+    }
+
+    @keyframes heartbeat {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.25); }
+    }
+    @keyframes overlayFade {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    /* تساقط وانفجار القلوب والزهور */
+    .falling-item {
+      position: fixed;
+      top: -40px;
+      user-select: none;
+      pointer-events: none;
+      z-index: 9999;
+      animation: fall linear forwards;
+    }
+    .burst-item {
+      position: fixed;
+      left: 50%;
+      top: 50%;
+      user-select: none;
+      pointer-events: none;
+      z-index: 10000;
+      font-size: 26px;
+      animation: burst 1.2s ease-out forwards;
+    }
+    @keyframes burst {
+      0% {
+        transform: translate(-50%, -50%) scale(0.4);
+        opacity: 1;
+      }
+      100% {
+        transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.3);
+        opacity: 0;
+      }
+    }
+    @keyframes fall {
+      0% {
+        transform: translateY(-10vh) rotate(0deg);
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(110vh) rotate(360deg);
+        opacity: 0;
+      }
+    }
+    .fade-in {
+      animation: fadeInBox 1.1s ease forwards;
+    }
+    @keyframes fadeInBox {
+      from {
+        opacity: 0;
+        transform: scale(0.9) translateY(15px);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- طبقة الدخول السينمائية -->
+  <div id="intro-overlay">
+    <div class="pulse-heart">💘</div>
+    <div id="intro-text" class="intro-text">جاري فتح عالمكِ الخاص...</div>
+  </div>
+
+  <!-- شاشة القفل -->
+  <div id="login-box" class="box">
+    <h2>أهلاً يا أغلى إنسانة ❤️</h2>
+    <p>أدخلي اسمكِ لفتح المفاجأة:</p>
+
+    <input type="text" id="first-name" placeholder="الاسم">
+<input type="password" id="secret-pass" placeholder="كلمة السر">
+    <br>
+    <button onclick="checkName()">افتحي المفاجأة</button>
+
+    <p id="error-msg"></p>
+  </div>
+
+  <!-- المحتوى السري -->
+  <div id="secret-content" class="box">
+    <h1 id="love-title"></h1>
+    <p>اسما علابالي صبرتي معايا بزاف وخدمت هدا الموقع عندي بزاف نخدم فيه علابيها وجدتلك هادو:</p>
+
+    <div class="envelopes">
+      <button type="button" onclick="openEnvelope('env1')">عندما تشتاقين</button>
+      <button type="button" onclick="openEnvelope('env2')">عندما تتعبين</button>
+      <button type="button" onclick="openEnvelope('env3')">وعد صغير</button>
+    </div>
+
+    <div id="env1" class="envelope-box" style="display:none;">
+      <h3>رسالة شوق</h3>
+      <p>تفكري بالي نحبك بزاف وانا ديما معاك في كل وقت وحين وراكي ديما في بالي😉 وكيما راكي متوحشتني انا راني متوحشك كثر🥹🫂 وني مخليلك هدا الموقع يقعد عندك ديما عندك تفكريني بيه
+.........↪️<br>.↩️من حبيبك المخلص : ابراهيم😘🩷</p>
+    </div>
+
+    <div id="env2" class="envelope-box" style="display:none;">
+      <h3>راحة بالكِ</h3>
+      <p>اسومة مكانش وش يغلى عليك باذن الله ورح يجي نهارنا وين راحتك هي غايتي واكبر همي وفرحك هو فرحي وتعبي لي نتعبو على جالك اكل تستاهليه فلذالك صبري روحك وستنيني يااك😇 صحيتي شطورة بنتي😘
+.........↪️ <br>↩️من حبيبك المخلص : ابراهيم😘🩷.</p>
+    </div>
+
+    <div id="env3" class="envelope-box" style="display:none;">
+      <h3>كوبون خاص</h3>
+      <p>وعد مني مدام راني حي لي قدرت لها اكل باذن الله نوفرهالك و وعد مدامني حي راح انا لي نديك من يد اهلك وراح نكون اكبر سند ليك باذن الله ولي تصعب عليك ساهلة عليا عطيتك وعد نعيشك كما تحبي وراح نكون معاك راجل
+.........↪️<br> ↩️من حبيبك المخلص : ابراهيم😘🩷.</p>
+    </div>
+  </div>
+
+  <script>
+    function burstHearts() {
+      const icons = ["💖", "🌹", "✨", "💕", "🌸"];
+      for (let i = 0; i < 24; i++) {
+        let el = document.createElement("div");
+        el.className = "burst-item";
+        el.innerText = icons[Math.floor(Math.random() * icons.length)];
+        let angle = (Math.PI * 2 * i) / 24;
+        let distance = 120 + Math.random() * 140;
+        el.style.setProperty("--dx", Math.cos(angle) * distance + "px");
+        el.style.setProperty("--dy", Math.sin(angle) * distance + "px");
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 1300);
+      }
+    }
+
+    function startCelebration() {
+      const symbols = ["🌸", "🌹", "❤️", "💖", "🌺", "💕", "✨"];
+      for (let i = 0; i < 55; i++) {
+        setTimeout(() => {
+          let item = document.createElement("div");
+          item.className = "falling-item";
+          item.innerText = symbols[Math.floor(Math.random() * symbols.length)];
+          item.style.left = Math.random() * 100 + "vw";
+          item.style.animationDuration = (Math.random() * 2.5 + 3) + "s";
+          item.style.fontSize = (Math.random() * 16 + 18) + "px";
+          document.body.appendChild(item);
+
+          setTimeout(() => item.remove(), 6000);
+        }, i * 95);
+      }
+    }
+
+    function typeWriter(elementId, text, speed) {
+      let i = 0;
+      let target = document.getElementById(elementId);
+      target.innerHTML = "";
+      function typing() {
+        if (i < text.length) {
+          target.innerHTML += text.charAt(i);
+          i++;
+          setTimeout(typing, speed);
+        }
+      }
+      typing();
+    }
+
+    function normalizeArabic(text) {
+      return text
+        .trim()
+        .replace(/[إأآا]/g, "ا")
+        .replace(/ى/g, "ي")
+        .replace(/ة/g, "ه");
+    }
+function checkName() {
+  let name = normalizeArabic(document.getElementById("first-name").value);
+  let pass = document.getElementById("secret-pass").value.trim();
+
+  let correctName = normalizeArabic("أسماء");
+  let correctPass = "Asib8";
+
+  let loginBox = document.getElementById("login-box");
+  let errorMsg = document.getElementById("error-msg");
+
+  if (name === correctName && pass === correctPass) {
+    errorMsg.innerText = "";
+    let overlay = document.getElementById("intro-overlay");
+    let introText = document.getElementById("intro-text");
+
+    overlay.style.display = "flex";
+    introText.innerText = "تم التعرف على أجمل إنسانة في حياتي...";
+    burstHearts();
+
+    setTimeout(() => {
+      introText.innerText = "تجهيز مفاجأتكِ الآن ✨";
+    }, 1200);
+
+    setTimeout(() => {
+      overlay.style.display = "none";
+      loginBox.style.display = "none";
+      document.body.classList.add("unlocked-bg");
+
+      let secret = document.getElementById("secret-content");
+      secret.style.display = "block";
+      secret.classList.add("fade-in");
+
+      burstHearts();
+      startCelebration();
+      typeWriter("love-title", "أحبكِ جداً ❤️", 110);
+    }, 2400);
+  } else {
+    errorMsg.innerText = "الاسم أو كلمة السر غير صحيحة! حاولي مجدداً 😉";
+    loginBox.classList.remove("shake");
+    void loginBox.offsetWidth;
+    loginBox.classList.add("shake");
+  }
+}
+
+    function openEnvelope(id) {
+      let boxes = document.querySelectorAll(".envelope-box");
+      for (let i = 0; i < boxes.length; i++) {
+        boxes[i].style.display = "none";
+      }
+      document.getElementById(id).style.display = "block";
+    }
+  </script>
+
+</body>
+</html>
