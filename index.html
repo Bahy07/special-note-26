@@ -929,5 +929,21 @@ function triggerBirthdayBurst() {
   mountExperience();
 })();
 </script>
+  <style>
+@keyframes softReveal {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+body {
+  animation: softReveal 0.7s ease-out both;
+}
+</style>
 </body>
 </html>
