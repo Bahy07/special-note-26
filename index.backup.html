@@ -1,0 +1,933 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <title>مفاجأة خاصة</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: radial-gradient(circle at top, #ffe5ec, #fff0f3 65%);
+      color: #590d22;
+      text-align: center;
+      padding: 50px 20px;
+      margin: 0;
+      overflow-x: hidden;
+      transition: background 1.2s ease;
+    }
+    body.unlocked-bg {
+      background: radial-gradient(circle at center, #ffccd5, #fff0f3 70%);
+    }
+    .box {
+      background: rgba(255, 255, 255, 0.95);
+      max-width: 450px;
+      margin: auto;
+      padding: 30px;
+      border-radius: 18px;
+      box-shadow: 0 10px 30px rgba(201, 24, 74, 0.15);
+    }
+    input {
+      width: 90%;
+      padding: 11px;
+      margin: 10px 0;
+      border: 1px solid #ffb3c1;
+      border-radius: 10px;
+      font-size: 16px;
+      text-align: center;
+    }
+    button {
+      background-color: #c9184a;
+      color: white;
+      border: none;
+      padding: 12px 20px;
+      border-radius: 10px;
+      font-size: 15px;
+      cursor: pointer;
+      margin: 6px;
+      transition: transform 0.2s ease, background-color 0.2s ease;
+    }
+    button:hover {
+      background-color: #a4133c;
+      transform: translateY(-2px);
+    }
+    #error-msg {
+      color: #a4133c;
+      margin-top: 15px;
+      font-size: 14px;
+      min-height: 20px;
+    }
+    #secret-content {
+      display: none;
+    }
+    .envelopes {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin: 20px 0;
+    }
+    .envelope-box {
+      margin-top: 15px;
+      padding: 18px;
+      background: #fff0f3;
+      border-radius: 12px;
+      text-align: right;
+      line-height: 1.8;
+    }
+
+    /* شاشة الانتظار السينمائية */
+    #intro-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(35, 6, 17, 0.92);
+      color: #fff0f3;
+      z-index: 9998;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 16px;
+      animation: overlayFade 0.6s ease forwards;
+    }
+    .pulse-heart {
+      font-size: 72px;
+      animation: heartbeat 0.9s infinite;
+    }
+    .intro-text {
+      font-size: 22px;
+      letter-spacing: 0.5px;
+    }
+
+    /* اهتزاز خفيف عند الخطأ */
+    .shake {
+      animation: shakeBox 0.4s ease;
+    }
+    @keyframes shakeBox {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-8px); }
+      75% { transform: translateX(8px); }
+    }
+
+    @keyframes heartbeat {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.25); }
+    }
+    @keyframes overlayFade {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    /* تساقط وانفجار القلوب والزهور */
+    .falling-item {
+      position: fixed;
+      top: -40px;
+      user-select: none;
+      pointer-events: none;
+      z-index: 9999;
+      animation: fall linear forwards;
+    }
+    .burst-item {
+      position: fixed;
+      left: 50%;
+      top: 50%;
+      user-select: none;
+      pointer-events: none;
+      z-index: 10000;
+      font-size: 26px;
+      animation: burst 1.2s ease-out forwards;
+    }
+    @keyframes burst {
+      0% {
+        transform: translate(-50%, -50%) scale(0.4);
+        opacity: 1;
+      }
+      100% {
+        transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.3);
+        opacity: 0;
+      }
+    }
+    @keyframes fall {
+      0% {
+        transform: translateY(-10vh) rotate(0deg);
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(110vh) rotate(360deg);
+        opacity: 0;
+      }
+    }
+    .fade-in {
+      animation: fadeInBox 1.1s ease forwards;
+    }
+    @keyframes fadeInBox {
+      from {
+        opacity: 0;
+        transform: scale(0.9) translateY(15px);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- طبقة الدخول السينمائية -->
+  <div id="intro-overlay">
+    <div class="pulse-heart">💘</div>
+    <div id="intro-text" class="intro-text">جاري فتح عالمكِ الخاص...</div>
+  </div>
+
+  <!-- شاشة القفل -->
+  <div id="login-box" class="box">
+    <h2>أهلاً يا أغلى إنسانة ❤️</h2>
+    <p>أدخلي اسمكِ لفتح المفاجأة:</p>
+
+    <input type="text" id="first-name" placeholder="الاسم">
+<input type="password" id="secret-pass" placeholder="كلمة السر">
+    <br>
+    <button onclick="checkName()">افتحي المفاجأة</button>
+
+    <p id="error-msg"></p>
+  </div>
+
+  <!-- المحتوى السري -->
+  <div id="secret-content" class="box">
+    <h1 id="love-title"></h1>
+    <p>اسما علابالي صبرتي معايا بزاف وخدمت هدا الموقع عندي بزاف نخدم فيه علابيها وجدتلك هادو:</p>
+
+    <div class="envelopes">
+      <button type="button" onclick="openEnvelope('env1')">عندما تشتاقين</button>
+      <button type="button" onclick="openEnvelope('env2')">عندما تتعبين</button>
+      <button type="button" onclick="openEnvelope('env3')">وعد صغير</button>
+    </div>
+
+    <div id="env1" class="envelope-box" style="display:none;">
+      <h3>رسالة شوق</h3>
+      <p>تفكري بالي نحبك بزاف وانا ديما معاك في كل وقت وحين وراكي ديما في بالي😉 وكيما راكي متوحشتني انا راني متوحشك كثر🥹🫂 وني مخليلك هدا الموقع يقعد عندك ديما عندك تفكريني بيه
+.........↪️<br>.↩️من حبيبك المخلص : ابراهيم😘🩷</p>
+    </div>
+
+    <div id="env2" class="envelope-box" style="display:none;">
+      <h3>راحة بالكِ</h3>
+      <p>اسومة مكانش وش يغلى عليك باذن الله ورح يجي نهارنا وين راحتك هي غايتي واكبر همي وفرحك هو فرحي وتعبي لي نتعبو على جالك اكل تستاهليه فلذالك صبري روحك وستنيني يااك😇 صحيتي شطورة بنتي😘
+.........↪️ <br>↩️من حبيبك المخلص : ابراهيم😘🩷.</p>
+    </div>
+
+    <div id="env3" class="envelope-box" style="display:none;">
+      <h3>كوبون خاص</h3>
+      <p>وعد مني مدام راني حي لي قدرت لها اكل باذن الله نوفرهالك و وعد مدامني حي راح انا لي نديك من يد اهلك وراح نكون اكبر سند ليك باذن الله ولي تصعب عليك ساهلة عليا عطيتك وعد نعيشك كما تحبي وراح نكون معاك راجل
+.........↪️<br> ↩️من حبيبك المخلص : ابراهيم😘🩷.</p>
+    </div>
+  </div>
+
+  <script>
+    function burstHearts() {
+      const icons = ["💖", "🌹", "✨", "💕", "🌸"];
+      for (let i = 0; i < 24; i++) {
+        let el = document.createElement("div");
+        el.className = "burst-item";
+        el.innerText = icons[Math.floor(Math.random() * icons.length)];
+        let angle = (Math.PI * 2 * i) / 24;
+        let distance = 120 + Math.random() * 140;
+        el.style.setProperty("--dx", Math.cos(angle) * distance + "px");
+        el.style.setProperty("--dy", Math.sin(angle) * distance + "px");
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 1300);
+      }
+    }
+
+    function startCelebration() {
+      const symbols = ["🌸", "🌹", "❤️", "💖", "🌺", "💕", "✨"];
+      for (let i = 0; i < 55; i++) {
+        setTimeout(() => {
+          let item = document.createElement("div");
+          item.className = "falling-item";
+          item.innerText = symbols[Math.floor(Math.random() * symbols.length)];
+          item.style.left = Math.random() * 100 + "vw";
+          item.style.animationDuration = (Math.random() * 2.5 + 3) + "s";
+          item.style.fontSize = (Math.random() * 16 + 18) + "px";
+          document.body.appendChild(item);
+
+          setTimeout(() => item.remove(), 6000);
+        }, i * 95);
+      }
+    }
+
+    function typeWriter(elementId, text, speed) {
+      let i = 0;
+      let target = document.getElementById(elementId);
+      target.innerHTML = "";
+      function typing() {
+        if (i < text.length) {
+          target.innerHTML += text.charAt(i);
+          i++;
+          setTimeout(typing, speed);
+        }
+      }
+      typing();
+    }
+
+    function normalizeArabic(text) {
+      return text
+        .trim()
+        .replace(/[إأآا]/g, "ا")
+        .replace(/ى/g, "ي")
+        .replace(/ة/g, "ه");
+    }
+function checkName() {
+  let name = normalizeArabic(document.getElementById("first-name").value);
+  let pass = document.getElementById("secret-pass").value.trim();
+
+  let correctName = normalizeArabic("أسماء");
+  let correctPass = "Asib8";
+
+  let loginBox = document.getElementById("login-box");
+  let errorMsg = document.getElementById("error-msg");
+
+  if (name === correctName && pass === correctPass) {
+    errorMsg.innerText = "";
+    let overlay = document.getElementById("intro-overlay");
+    let introText = document.getElementById("intro-text");
+
+    overlay.style.display = "flex";
+    introText.innerText = "تم التعرف على أجمل إنسانة في حياتي...";
+    burstHearts();
+
+    setTimeout(() => {
+      introText.innerText = "تجهيز مفاجأتكِ الآن ✨";
+    }, 1200);
+
+    setTimeout(() => {
+      overlay.style.display = "none";
+      loginBox.style.display = "none";
+      document.body.classList.add("unlocked-bg");
+
+      let secret = document.getElementById("secret-content");
+      secret.style.display = "block";
+      secret.classList.add("fade-in");
+
+      burstHearts();
+      startCelebration();
+      typeWriter("love-title", "أحبكِ جداً ❤️", 110);
+if (!document.getElementById("hands-photo")) {
+  const wrap = document.createElement("div");
+  wrap.id = "hands-photo";
+  wrap.style.cssText = "position:relative;margin:24px auto 0;padding:0 18px;max-width:390px;display:flex;justify-content:center;align-items:center;";
+
+  const leftDecor = document.createElement("span");
+  leftDecor.textContent = "✦ ♥ ✦";
+  leftDecor.style.cssText = "position:absolute;left:2px;top:50%;transform:translateY(-50%) rotate(-90deg);font-size:11px;letter-spacing:6px;color:rgba(168,28,67,0.28);pointer-events:none;user-select:none;";
+
+  const rightDecor = document.createElement("span");
+  rightDecor.textContent = "✦ ♥ ✦";
+  rightDecor.style.cssText = "position:absolute;right:2px;top:50%;transform:translateY(-50%) rotate(90deg);font-size:11px;letter-spacing:6px;color:rgba(168,28,67,0.28);pointer-events:none;user-select:none;";
+
+  const img = document.createElement("img");
+  img.src = "hands.jpg";
+  img.alt = "أيدينا معاً";
+  img.style.cssText = "display:block;width:100%;max-width:340px;aspect-ratio:4/5;object-fit:cover;object-position:center 65%;border:none;box-shadow:none;border-radius:16px;-webkit-mask-image:radial-gradient(ellipse 82% 84% at 50% 48%,#000 62%,transparent 100%);mask-image:radial-gradient(ellipse 82% 84% at 50% 48%,#000 62%,transparent 100%);";
+
+  wrap.appendChild(leftDecor);
+  wrap.appendChild(img);
+  wrap.appendChild(rightDecor);
+  secret.appendChild(wrap);
+}
+    }, 2400);
+  } else {
+    errorMsg.innerText = "عذرا! يبدو انكي لستي الاميرة المطلوبة😉 المكان يتسع لأميرتي فقط😌";
+    loginBox.classList.remove("shake");
+    void loginBox.offsetWidth;
+    loginBox.classList.add("shake");
+  }
+}
+
+    function openEnvelope(id) {
+      let boxes = document.querySelectorAll(".envelope-box");
+      for (let i = 0; i < boxes.length; i++) {
+        boxes[i].style.display = "none";
+      }
+      document.getElementById(id).style.display = "block";
+    }
+  </script>
+<script>
+(function () {
+  if (window.__touchPulseReady) return;
+  window.__touchPulseReady = true;
+
+  const messages = ["أحبك", "معاً", "♥", "للأبد"];
+  let idx = 0;
+
+  document.addEventListener("pointerdown", function (e) {
+    if (typeof e.clientX !== "number" || typeof e.clientY !== "number") return;
+
+    const word = messages[idx % messages.length];
+    idx++;
+
+    const el = document.createElement("span");
+    el.textContent = word === "♥" ? "♥" : word + " ♥";
+    el.style.cssText =
+      "position:fixed;left:" + e.clientX + "px;top:" + e.clientY + "px;" +
+      "transform:translate(-50%,-50%);font-size:" + (word === "♥" ? "22px" : "13px") + ";" +
+      "font-weight:700;color:#b81d4a;pointer-events:none;z-index:99999;" +
+      "white-space:nowrap;transition:all 0.9s ease-out;opacity:1;";
+    document.body.appendChild(el);
+
+    requestAnimationFrame(function () {
+      el.style.top = (e.clientY - 60) + "px";
+      el.style.opacity = "0";
+      el.style.transform = "translate(-50%,-50%) scale(1.2)";
+    });
+
+    setTimeout(function () {
+      el.remove();
+    }, 950);
+  }, { passive: true });
+})();
+</script>
+<script>
+(function () {
+  if (window.__coupleBirthdayExperienceReady) return;
+  window.__coupleBirthdayExperienceReady = true;
+
+  const START_YEAR = 2024;
+  const START_MONTH_INDEX = 4; // مايو = 4
+  const START_DAY = 25;
+  const START_DATE = new Date(START_YEAR, START_MONTH_INDEX, START_DAY, 0, 0, 0).getTime();
+
+  const BDAY_MONTH_INDEX = 0; // جانفي = 0
+  const BDAY_DAY = 17;
+
+  const RIGHT_TEXT = "ذكرى ولادة سعيدة يا أغلى ما أملك";
+  const LEFT_TEXT = "كل عام وقلبكِ بخير ♥";
+
+  const whispers = [
+    "كل يوم معك أهدأ وأجمل",
+    "وما زال القلب يختارك في كل مرة",
+    "17 جانفي يوم زاد فيه العالم جمالاً"
+  ];
+  let whisperIndex = 0;
+  let midnightTimer = null;
+  let burstTriggeredToday = false;
+
+  const prefersReducedMotion =
+    window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function isBirthdayToday(now) {
+    return now.getMonth() === BDAY_MONTH_INDEX && now.getDate() === BDAY_DAY;
+  }
+
+  function computeTogetherParts(now) {
+    if (now.getTime() < START_DATE) {
+      return { years: 0, months: 0, days: 0 };
+    }
+    let years = now.getFullYear() - START_YEAR;
+    let months = now.getMonth() - START_MONTH_INDEX;
+    let days = now.getDate() - START_DAY;
+
+    if (days < 0) {
+      months -= 1;
+      days += new Date(now.getFullYear(), now.getMonth(), 0).getDate();
+    }
+    if (months < 0) {
+      years -= 1;
+      months += 12;
+    }
+    return { years, months, days };
+  }
+
+  function getNextBirthday(now) {
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    let target = new Date(now.getFullYear(), BDAY_MONTH_INDEX, BDAY_DAY);
+    if (today > target) {
+      target = new Date(now.getFullYear() + 1, BDAY_MONTH_INDEX, BDAY_DAY);
+    }
+    return target;
+  }
+
+  function computeCountdownParts(now) {
+    const targetMidnight = getNextBirthday(now).getTime();
+    const diff = Math.max(0, targetMidnight - now.getTime());
+    const totalSec = Math.floor(diff / 1000);
+    return {
+      days: Math.floor(totalSec / 86400),
+      hours: Math.floor((totalSec % 86400) / 3600),
+      mins: Math.floor((totalSec % 3600) / 60),
+      secs: totalSec % 60
+    };
+  }
+
+  function createPill(labelText, isLarge) {
+    const pill = document.createElement("div");
+    pill.style.cssText = [
+      "flex:1",
+      "min-width:72px",
+      isLarge ? "padding:11px 6px" : "padding:8px 5px",
+      "border-radius:14px",
+      "background:#ffffff",
+      "border:1px solid rgba(184,29,74,0.16)",
+      "box-shadow:0 4px 12px rgba(184,29,74,0.06)"
+    ].join(";");
+
+    const num = document.createElement("div");
+    num.style.cssText = [
+      isLarge ? "font-size:24px" : "font-size:17px",
+      "font-weight:800",
+      "line-height:1.15",
+      "color:#8e1439",
+      "font-variant-numeric:tabular-nums"
+    ].join(";");
+
+    const lbl = document.createElement("div");
+    lbl.textContent = labelText;
+    lbl.style.cssText = "font-size:11px;color:#7a1432;margin-top:3px;opacity:0.85;";
+
+    pill.appendChild(num);
+    pill.appendChild(lbl);
+    return { pill, num };
+  }
+
+  function ensureBirthdayStyles() {
+    if (document.getElementById("bday-17-styles")) return;
+    const style = document.createElement("style");
+    style.id = "bday-17-styles";
+    style.textContent = `
+      .bday-side-rail {
+        position: fixed;
+        top: 50%;
+        transform: translateY(-50%);
+        z-index: 9990;
+        pointer-events: none;
+        display: none;
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+        padding: 16px 10px;
+        border-radius: 999px;
+        background: rgba(255, 245, 248, 0.88);
+        border: 1px solid rgba(184, 29, 74, 0.22);
+        box-shadow: 0 10px 28px rgba(184, 29, 74, 0.12);
+        color: #8e1439;
+        font-weight: 700;
+        font-size: 13px;
+        writing-mode: vertical-rl;
+        letter-spacing: 0.4px;
+      }
+      .bday-side-rail.right { right: 14px; }
+      .bday-side-rail.left  { left: 14px; }
+
+      .bday-mobile-strip {
+        display: none;
+        text-align: center;
+        padding: 8px 12px;
+        margin: 0 auto 10px;
+        max-width: 390px;
+        border-radius: 14px;
+        background: rgba(184, 29, 74, 0.08);
+        border: 1px solid rgba(184, 29, 74, 0.22);
+        color: #8e1439;
+        font-size: 12.5px;
+        font-weight: 700;
+        line-height: 1.5;
+      }
+
+      @media (min-width: 980px) {
+        body.is-bday-17 .bday-side-rail { display: flex; }
+      }
+      @media (max-width: 979px) {
+        body.is-bday-17 .bday-mobile-strip { display: block; }
+      }
+
+      @keyframes bdayBurstOut {
+        0% {
+          opacity: 1;
+          transform: translate(-50%, -50%) translate(0, 0) scale(0.4) rotate(0deg);
+        }
+        20% { opacity: 1; }
+        100% {
+          opacity: 0;
+          transform: translate(-50%, -50%) translate(var(--dx), var(--dy)) scale(var(--sc)) rotate(var(--rot));
+        }
+      }
+      .bday-burst-item {
+        position: fixed;
+        left: 50%;
+        top: 42%;
+        pointer-events: none;
+        z-index: 99998;
+        animation: bdayBurstOut var(--dur, 1.9s) cubic-bezier(0.16, 0.88, 0.32, 1) forwards;
+        will-change: transform, opacity;
+      }
+    `;
+    document.head.appendChild(style);
+  }
+
+function triggerBirthdayBurst() {
+    if (prefersReducedMotion) return;
+
+    const DURATION_MS = 3800;
+    const words = [
+      "17 جانفي",
+      "أغلى ما أملك",
+      "كل عام وقلبكِ بخير",
+      "ذكرى ولادة سعيدة"
+    ];
+    const roses = ["🌹", "🌷", "🌸", "💐"];
+    const hearts = ["♥", "💖", "🩷"];
+
+    const overlay = document.createElement("div");
+    overlay.style.cssText = [
+      "position:fixed",
+      "inset:0",
+      "pointer-events:none",
+      "z-index:99997",
+      "overflow:hidden",
+      "background:radial-gradient(circle at 50% 50%,rgba(255,214,228,0.42),rgba(184,29,74,0.16) 58%,rgba(122,20,50,0.28) 100%)",
+      "box-shadow:inset 0 0 90px rgba(184,29,74,0.28)",
+      "opacity:0",
+      "transition:opacity 0.45s ease"
+    ].join(";");
+
+    const frag = document.createDocumentFragment();
+
+    // قلوب كلاسيكية كبيرة تتوسع من منتصف الشاشة
+    [0, 1, 2].forEach((idx) => {
+      const heart = document.createElement("div");
+      heart.textContent = hearts[idx % hearts.length];
+      heart.style.cssText = [
+        "position:absolute",
+        "left:50%",
+        "top:50%",
+        "color:#b81d4a",
+        "font-size:" + (84 + idx * 34) + "px",
+        "line-height:1",
+        "text-shadow:0 10px 30px rgba(184,29,74,0.28)",
+        "transform:translate(-50%,-50%) scale(0.25)",
+        "opacity:0",
+        "transition:transform 2.9s cubic-bezier(0.16,0.88,0.32,1),opacity 3.3s ease"
+      ].join(";");
+      frag.appendChild(heart);
+
+      setTimeout(() => {
+        heart.style.opacity = "0.85";
+        heart.style.transform = `translate(-50%,-50%) scale(${1.35 + idx * 0.35})`;
+      }, 60 + idx * 240);
+
+      setTimeout(() => {
+        heart.style.opacity = "0";
+      }, 2400 + idx * 220);
+    });
+
+    // ورود تتوزع في دوائر كلاسيكية حول المنتصف
+    const roseTotal = 28;
+    for (let i = 0; i < roseTotal; i++) {
+      const angle = (Math.PI * 2 * i) / roseTotal + (i % 2) * 0.12;
+      const radius = 120 + (i % 3) * 85;
+      const tx = Math.cos(angle) * radius;
+      const ty = Math.sin(angle) * radius;
+
+      const rose = document.createElement("span");
+      rose.textContent = roses[i % roses.length];
+      rose.style.cssText = [
+        "position:absolute",
+        "left:50%",
+        "top:50%",
+        "font-size:" + (24 + (i % 3) * 7) + "px",
+        "transform:translate(-50%,-50%) scale(0.3) rotate(0deg)",
+        "opacity:0",
+        "transition:transform 3.1s cubic-bezier(0.18,0.85,0.28,1),opacity 3.3s ease"
+      ].join(";");
+      frag.appendChild(rose);
+
+      setTimeout(() => {
+        rose.style.opacity = "0.95";
+        rose.style.transform = `translate(calc(-50% + ${tx.toFixed(0)}px),calc(-50% + ${ty.toFixed(0)}px)) scale(1.15) rotate(${(i % 2 === 0 ? 1 : -1) * 38}deg)`;
+      }, 90 + (i % 6) * 90);
+
+      setTimeout(() => {
+        rose.style.opacity = "0";
+      }, 2650);
+    }
+
+    // كلمات كلاسيكية تظهر وتنجرف بخفة حول القلب الأوسط
+    const wordPositions = [
+      { x: 0, y: -125 },
+      { x: 0, y: 130 },
+      { x: -135, y: 0 },
+      { x: 135, y: 0 }
+    ];
+
+    words.forEach((text, i) => {
+      const pos = wordPositions[i % wordPositions.length];
+      const tag = document.createElement("div");
+      tag.textContent = text;
+      tag.style.cssText = [
+        "position:absolute",
+        "left:50%",
+        "top:50%",
+        "padding:6px 14px",
+        "border-radius:999px",
+        "background:rgba(255,248,250,0.92)",
+        "border:1px solid rgba(184,29,74,0.28)",
+        "box-shadow:0 8px 24px rgba(184,29,74,0.16)",
+        "color:#8e1439",
+        "font-size:13.5px",
+        "font-weight:800",
+        "white-space:nowrap",
+        "transform:translate(-50%,-50%) scale(0.75)",
+        "opacity:0",
+        "transition:transform 2.8s ease-out,opacity 3.1s ease"
+      ].join(";");
+      frag.appendChild(tag);
+
+      setTimeout(() => {
+        tag.style.opacity = "1";
+        tag.style.transform = `translate(calc(-50% + ${pos.x}px),calc(-50% + ${pos.y}px)) scale(1.04)`;
+      }, 220 + i * 160);
+
+      setTimeout(() => {
+        tag.style.opacity = "0";
+      }, 2750);
+    });
+
+    overlay.appendChild(frag);
+    document.body.appendChild(overlay);
+
+    requestAnimationFrame(() => {
+      overlay.style.opacity = "1";
+    });
+
+    setTimeout(() => {
+      overlay.style.opacity = "0";
+    }, DURATION_MS - 650);
+
+    setTimeout(() => {
+      overlay.remove();
+    }, DURATION_MS + 150);
+  }
+  function syncBirthdayDecorations(active) {
+    ensureBirthdayStyles();
+    document.body.classList.toggle("is-bday-17", active);
+
+    let rightRail = document.getElementById("bday-rail-right");
+    let leftRail = document.getElementById("bday-rail-left");
+    let strip = document.getElementById("bday-mobile-strip");
+    const secret = document.getElementById("secret-content");
+
+    if (active) {
+      if (!rightRail) {
+        rightRail = document.createElement("div");
+        rightRail.id = "bday-rail-right";
+        rightRail.className = "bday-side-rail right";
+        rightRail.innerHTML = `<span>✦</span><span>${RIGHT_TEXT}</span><span>✦</span>`;
+        document.body.appendChild(rightRail);
+      }
+      if (!leftRail) {
+        leftRail = document.createElement("div");
+        leftRail.id = "bday-rail-left";
+        leftRail.className = "bday-side-rail left";
+        leftRail.innerHTML = `<span>✿</span><span>${LEFT_TEXT}</span><span>✿</span>`;
+        document.body.appendChild(leftRail);
+      }
+      if (secret && !strip) {
+        strip = document.createElement("div");
+        strip.id = "bday-mobile-strip";
+        strip.className = "bday-mobile-strip";
+        strip.textContent = `${RIGHT_TEXT} · ${LEFT_TEXT}`;
+        secret.insertBefore(strip, secret.firstChild);
+      }
+    } else {
+      if (rightRail) rightRail.remove();
+      if (leftRail) leftRail.remove();
+      if (strip) strip.remove();
+      burstTriggeredToday = false;
+    }
+  }
+
+  function scheduleNextMidnight(fn) {
+    if (midnightTimer) clearTimeout(midnightTimer);
+    const now = new Date();
+    const nextMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 0, 80);
+    const delay = Math.max(1000, nextMidnight.getTime() - now.getTime());
+    midnightTimer = setTimeout(function () {
+      fn();
+      scheduleNextMidnight(fn);
+    }, delay);
+  }
+
+  function mountExperience() {
+    const secret = document.getElementById("secret-content");
+    if (!secret || document.getElementById("couple-live-counter")) return;
+
+    const box = document.createElement("div");
+    box.id = "couple-live-counter";
+    box.dir = "rtl";
+    box.style.cssText = [
+      "margin:16px auto 12px",
+      "padding:16px 14px 14px",
+      "max-width:395px",
+      "width:100%",
+      "box-sizing:border-box",
+      "border-radius:20px",
+      "background:linear-gradient(180deg,rgba(184,29,74,0.10),rgba(184,29,74,0.03))",
+      "border:1px solid rgba(184,29,74,0.20)",
+      "color:#7a1432",
+      "text-align:center",
+      "cursor:pointer",
+      "user-select:none",
+      "transition:transform 0.2s ease"
+    ].join(";");
+
+    const title = document.createElement("div");
+    title.textContent = "معاً منذ ♥";
+    title.style.cssText = "font-weight:800;font-size:16px;margin-bottom:10px;";
+
+    const row = document.createElement("div");
+    row.style.cssText = "display:flex;gap:8px;justify-content:center;flex-wrap:nowrap;";
+
+    const y = createPill("سنوات", true);
+    const m = createPill("أشهر", true);
+    const d = createPill("أيام", true);
+    row.appendChild(y.pill);
+    row.appendChild(m.pill);
+    row.appendChild(d.pill);
+
+    const bdayBox = document.createElement("div");
+    bdayBox.style.cssText = [
+      "margin-top:12px",
+      "padding:10px 8px",
+      "border-radius:16px",
+      "background:rgba(255,255,255,0.72)",
+      "border:1px dashed rgba(184,29,74,0.25)"
+    ].join(";");
+
+    const bdayTitle = document.createElement("div");
+    bdayTitle.style.cssText = "font-size:12px;font-weight:700;color:#8e1439;margin-bottom:8px;";
+
+    const cdRow = document.createElement("div");
+    cdRow.style.cssText = "display:flex;gap:6px;justify-content:center;flex-wrap:nowrap;";
+
+    const cdD = createPill("يوم", false);
+    const cdH = createPill("ساعة", false);
+    const cdM = createPill("دقيقة", false);
+    const cdS = createPill("ثانية", false);
+    cdRow.appendChild(cdD.pill);
+    cdRow.appendChild(cdH.pill);
+    cdRow.appendChild(cdM.pill);
+    cdRow.appendChild(cdS.pill);
+
+    const bdayCelebrate = document.createElement("div");
+    bdayCelebrate.style.cssText = "display:none;font-size:14px;font-weight:800;color:#8e1439;line-height:1.6;";
+    bdayCelebrate.textContent = "17 جانفي · ذكرى ولادة سعيدة يا أغلى ما أملك ♥";
+
+    const replayBtn = document.createElement("button");
+    replayBtn.type = "button";
+    replayBtn.textContent = "إعادة عرض المفاجأة 🌹";
+    replayBtn.style.cssText = [
+      "display:none",
+      "margin:8px auto 0",
+      "padding:5px 12px",
+      "border-radius:999px",
+      "border:1px solid rgba(184,29,74,0.35)",
+      "background:#fff",
+      "color:#8e1439",
+      "font-size:11.5px",
+      "font-weight:700",
+      "cursor:pointer"
+    ].join(";");
+
+    replayBtn.addEventListener("click", function (ev) {
+      ev.stopPropagation();
+      triggerBirthdayBurst();
+    });
+
+    bdayBox.appendChild(bdayTitle);
+    bdayBox.appendChild(cdRow);
+    bdayBox.appendChild(bdayCelebrate);
+    bdayBox.appendChild(replayBtn);
+
+    const whisper = document.createElement("div");
+    whisper.textContent = whispers[0];
+    whisper.style.cssText = "margin-top:10px;font-size:12px;color:#5d0f26;opacity:0.9;";
+
+    box.appendChild(title);
+    box.appendChild(row);
+    box.appendChild(bdayBox);
+    box.appendChild(whisper);
+
+    const buttonsRow = secret.querySelector("div");
+    if (buttonsRow && buttonsRow.parentNode === secret) {
+      secret.insertBefore(box, buttonsRow.nextSibling);
+    } else {
+      secret.appendChild(box);
+    }
+
+    let countdownInterval = null;
+
+    function updateDailyCounter() {
+      const now = new Date();
+      const parts = computeTogetherParts(now);
+      y.num.textContent = String(parts.years);
+      m.num.textContent = String(parts.months);
+      d.num.textContent = String(parts.days);
+
+      const isBday = isBirthdayToday(now);
+      syncBirthdayDecorations(isBday);
+
+      if (isBday) {
+        bdayTitle.style.display = "none";
+        cdRow.style.display = "none";
+        bdayCelebrate.style.display = "block";
+        replayBtn.style.display = "inline-block";
+
+        if (!burstTriggeredToday) {
+          burstTriggeredToday = true;
+          triggerBirthdayBurst();
+        }
+      } else {
+        bdayTitle.style.display = "block";
+        cdRow.style.display = "flex";
+        bdayCelebrate.style.display = "none";
+        replayBtn.style.display = "none";
+        bdayTitle.textContent = "عدّ تنازلي لذكرى ولادة اجمل اميرة👸💗 · 17 جانفي";
+      }
+    }
+
+    function updateCountdown() {
+      const now = new Date();
+      if (isBirthdayToday(now)) {
+        updateDailyCounter();
+        return;
+      }
+      const cd = computeCountdownParts(now);
+      cdD.num.textContent = String(cd.days);
+      cdH.num.textContent = String(cd.hours).padStart(2, "0");
+      cdM.num.textContent = String(cd.mins).padStart(2, "0");
+      cdS.num.textContent = String(cd.secs).padStart(2, "0");
+    }
+
+    box.addEventListener("click", function () {
+      whisperIndex = (whisperIndex + 1) % whispers.length;
+      whisper.textContent = whispers[whisperIndex];
+      box.style.transform = "scale(0.985)";
+      setTimeout(() => (box.style.transform = "scale(1)"), 160);
+    });
+
+    updateDailyCounter();
+    updateCountdown();
+    scheduleNextMidnight(updateDailyCounter);
+
+    if (!isBirthdayToday(new Date())) {
+      countdownInterval = setInterval(updateCountdown, 1000);
+    }
+
+    if (observer) observer.disconnect();
+  }
+
+  const observer = new MutationObserver(mountExperience);
+  observer.observe(document.body, { childList: true, subtree: true });
+  mountExperience();
+})();
+</script>
+</body>
+</html>
