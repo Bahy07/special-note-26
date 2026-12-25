@@ -385,69 +385,266 @@ if (!document.getElementById("hands-photo")) {
   }, { passive: true });
 })();
 </script>
-  <script>
+<script>
 (function () {
-  if (window.__coupleCounterReady) return;
-  window.__coupleCounterReady = true;
+  if (window.__coupleBirthdayExperienceReady) return;
+  window.__coupleBirthdayExperienceReady = true;
 
   const START_YEAR = 2024;
   const START_MONTH_INDEX = 4; // مايو = 4
   const START_DAY = 25;
   const START_DATE = new Date(START_YEAR, START_MONTH_INDEX, START_DAY, 0, 0, 0).getTime();
 
-  let midnightTimer = null;
+  const BDAY_MONTH_INDEX = 0; // جانفي = 0
+  const BDAY_DAY = 17;
 
-  function formatUnit(value, singular, dual, plural) {
-    if (value === 1) return `1 ${singular}`;
-    if (value === 2) return dual;
-    return `${value} ${plural}`;
+  const RIGHT_TEXT = "ذكرى ولادة سعيدة يا أغلى ما أملك";
+  const LEFT_TEXT = "كل عام وقلبكِ بخير ♥";
+
+  const whispers = [
+    "كل يوم معك أهدأ وأجمل",
+    "وما زال القلب يختارك في كل مرة",
+    "17 جانفي يوم زاد فيه العالم جمالاً"
+  ];
+  let whisperIndex = 0;
+  let midnightTimer = null;
+  let burstTriggeredToday = false;
+
+  const prefersReducedMotion =
+    window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function isBirthdayToday(now) {
+    return now.getMonth() === BDAY_MONTH_INDEX && now.getDate() === BDAY_DAY;
   }
 
-  function computeDurationText(now) {
-    if (now.getTime() < START_DATE) return "0 أيام";
-
+  function computeTogetherParts(now) {
+    if (now.getTime() < START_DATE) {
+      return { years: 0, months: 0, days: 0 };
+    }
     let years = now.getFullYear() - START_YEAR;
     let months = now.getMonth() - START_MONTH_INDEX;
     let days = now.getDate() - START_DAY;
 
     if (days < 0) {
       months -= 1;
-      const prevMonthDays = new Date(now.getFullYear(), now.getMonth(), 0).getDate();
-      days += prevMonthDays;
+      days += new Date(now.getFullYear(), now.getMonth(), 0).getDate();
     }
     if (months < 0) {
       years -= 1;
       months += 12;
     }
-
-    const parts = [];
-    if (years > 0) parts.push(formatUnit(years, "سنة", "سنتان", "سنوات"));
-    if (months > 0) parts.push(formatUnit(months, "شهر", "شهران", "أشهر"));
-    if (days > 0 || parts.length === 0) {
-      parts.push(formatUnit(days, "يوم", "يومان", "أيام"));
-    }
-    return parts.join(" · ");
+    return { years, months, days };
   }
 
-  function scheduleNextMidnight(timerEl) {
+  function getNextBirthday(now) {
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    let target = new Date(now.getFullYear(), BDAY_MONTH_INDEX, BDAY_DAY);
+    if (today > target) {
+      target = new Date(now.getFullYear() + 1, BDAY_MONTH_INDEX, BDAY_DAY);
+    }
+    return target;
+  }
+
+  function computeCountdownParts(now) {
+    const targetMidnight = getNextBirthday(now).getTime();
+    const diff = Math.max(0, targetMidnight - now.getTime());
+    const totalSec = Math.floor(diff / 1000);
+    return {
+      days: Math.floor(totalSec / 86400),
+      hours: Math.floor((totalSec % 86400) / 3600),
+      mins: Math.floor((totalSec % 3600) / 60),
+      secs: totalSec % 60
+    };
+  }
+
+  function createPill(labelText, isLarge) {
+    const pill = document.createElement("div");
+    pill.style.cssText = [
+      "flex:1",
+      "min-width:72px",
+      isLarge ? "padding:11px 6px" : "padding:8px 5px",
+      "border-radius:14px",
+      "background:#ffffff",
+      "border:1px solid rgba(184,29,74,0.16)",
+      "box-shadow:0 4px 12px rgba(184,29,74,0.06)"
+    ].join(";");
+
+    const num = document.createElement("div");
+    num.style.cssText = [
+      isLarge ? "font-size:24px" : "font-size:17px",
+      "font-weight:800",
+      "line-height:1.15",
+      "color:#8e1439",
+      "font-variant-numeric:tabular-nums"
+    ].join(";");
+
+    const lbl = document.createElement("div");
+    lbl.textContent = labelText;
+    lbl.style.cssText = "font-size:11px;color:#7a1432;margin-top:3px;opacity:0.85;";
+
+    pill.appendChild(num);
+    pill.appendChild(lbl);
+    return { pill, num };
+  }
+
+  function ensureBirthdayStyles() {
+    if (document.getElementById("bday-17-styles")) return;
+    const style = document.createElement("style");
+    style.id = "bday-17-styles";
+    style.textContent = `
+      .bday-side-rail {
+        position: fixed;
+        top: 50%;
+        transform: translateY(-50%);
+        z-index: 9990;
+        pointer-events: none;
+        display: none;
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+        padding: 16px 10px;
+        border-radius: 999px;
+        background: rgba(255, 245, 248, 0.88);
+        border: 1px solid rgba(184, 29, 74, 0.22);
+        box-shadow: 0 10px 28px rgba(184, 29, 74, 0.12);
+        color: #8e1439;
+        font-weight: 700;
+        font-size: 13px;
+        writing-mode: vertical-rl;
+        letter-spacing: 0.4px;
+      }
+      .bday-side-rail.right { right: 14px; }
+      .bday-side-rail.left  { left: 14px; }
+
+      .bday-mobile-strip {
+        display: none;
+        text-align: center;
+        padding: 8px 12px;
+        margin: 0 auto 10px;
+        max-width: 390px;
+        border-radius: 14px;
+        background: rgba(184, 29, 74, 0.08);
+        border: 1px solid rgba(184, 29, 74, 0.22);
+        color: #8e1439;
+        font-size: 12.5px;
+        font-weight: 700;
+        line-height: 1.5;
+      }
+
+      @media (min-width: 980px) {
+        body.is-bday-17 .bday-side-rail { display: flex; }
+      }
+      @media (max-width: 979px) {
+        body.is-bday-17 .bday-mobile-strip { display: block; }
+      }
+
+      @keyframes bdayBurstOut {
+        0% {
+          opacity: 1;
+          transform: translate(-50%, -50%) translate(0, 0) scale(0.4) rotate(0deg);
+        }
+        20% { opacity: 1; }
+        100% {
+          opacity: 0;
+          transform: translate(-50%, -50%) translate(var(--dx), var(--dy)) scale(var(--sc)) rotate(var(--rot));
+        }
+      }
+      .bday-burst-item {
+        position: fixed;
+        left: 50%;
+        top: 42%;
+        pointer-events: none;
+        z-index: 99998;
+        animation: bdayBurstOut var(--dur, 1.9s) cubic-bezier(0.16, 0.88, 0.32, 1) forwards;
+        will-change: transform, opacity;
+      }
+    `;
+    document.head.appendChild(style);
+  }
+
+  function triggerBirthdayBurst() {
+    if (prefersReducedMotion) return;
+    const icons = ["🌹", "🌸", "♥", "💖", "🌷", "✨"];
+    const count = 34;
+    const frag = document.createDocumentFragment();
+
+    for (let i = 0; i < count; i++) {
+      const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.35;
+      const dist = 110 + Math.random() * 210;
+      const dx = Math.cos(angle) * dist;
+      const dy = Math.sin(angle) * dist - 40;
+      const rot = (Math.random() * 260 - 130).toFixed(0) + "deg";
+      const sc = (0.9 + Math.random() * 0.85).toFixed(2);
+      const dur = (1.5 + Math.random() * 1.1).toFixed(2) + "s";
+
+      const el = document.createElement("span");
+      el.className = "bday-burst-item";
+      el.textContent = icons[i % icons.length];
+      el.style.fontSize = (18 + Math.random() * 14).toFixed(0) + "px";
+      el.style.color = "#b81d4a";
+      el.style.setProperty("--dx", dx.toFixed(0) + "px");
+      el.style.setProperty("--dy", dy.toFixed(0) + "px");
+      el.style.setProperty("--rot", rot);
+      el.style.setProperty("--sc", sc);
+      el.style.setProperty("--dur", dur);
+
+      frag.appendChild(el);
+      setTimeout(() => el.remove(), 2750);
+    }
+    document.body.appendChild(frag);
+  }
+
+  function syncBirthdayDecorations(active) {
+    ensureBirthdayStyles();
+    document.body.classList.toggle("is-bday-17", active);
+
+    let rightRail = document.getElementById("bday-rail-right");
+    let leftRail = document.getElementById("bday-rail-left");
+    let strip = document.getElementById("bday-mobile-strip");
+    const secret = document.getElementById("secret-content");
+
+    if (active) {
+      if (!rightRail) {
+        rightRail = document.createElement("div");
+        rightRail.id = "bday-rail-right";
+        rightRail.className = "bday-side-rail right";
+        rightRail.innerHTML = `<span>✦</span><span>${RIGHT_TEXT}</span><span>✦</span>`;
+        document.body.appendChild(rightRail);
+      }
+      if (!leftRail) {
+        leftRail = document.createElement("div");
+        leftRail.id = "bday-rail-left";
+        leftRail.className = "bday-side-rail left";
+        leftRail.innerHTML = `<span>✿</span><span>${LEFT_TEXT}</span><span>✿</span>`;
+        document.body.appendChild(leftRail);
+      }
+      if (secret && !strip) {
+        strip = document.createElement("div");
+        strip.id = "bday-mobile-strip";
+        strip.className = "bday-mobile-strip";
+        strip.textContent = `${RIGHT_TEXT} · ${LEFT_TEXT}`;
+        secret.insertBefore(strip, secret.firstChild);
+      }
+    } else {
+      if (rightRail) rightRail.remove();
+      if (leftRail) leftRail.remove();
+      if (strip) strip.remove();
+      burstTriggeredToday = false;
+    }
+  }
+
+  function scheduleNextMidnight(fn) {
     if (midnightTimer) clearTimeout(midnightTimer);
-
     const now = new Date();
-    const nextMidnight = new Date(
-      now.getFullYear(),
-      now.getMonth(),
-      now.getDate() + 1,
-      0, 0, 0, 50 // هامش 50ms لضمان دخول اليوم الجديد
-    );
+    const nextMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 0, 80);
     const delay = Math.max(1000, nextMidnight.getTime() - now.getTime());
-
     midnightTimer = setTimeout(function () {
-      timerEl.textContent = computeDurationText(new Date());
-      scheduleNextMidnight(timerEl);
+      fn();
+      scheduleNextMidnight(fn);
     }, delay);
   }
 
-  function mountCounter() {
+  function mountExperience() {
     const secret = document.getElementById("secret-content");
     if (!secret || document.getElementById("couple-live-counter")) return;
 
@@ -455,41 +652,170 @@ if (!document.getElementById("hands-photo")) {
     box.id = "couple-live-counter";
     box.dir = "rtl";
     box.style.cssText = [
-      "margin:16px auto 8px",
-      "padding:12px 14px",
-      "max-width:360px",
+      "margin:16px auto 12px",
+      "padding:16px 14px 14px",
+      "max-width:395px",
       "width:100%",
       "box-sizing:border-box",
-      "border-radius:16px",
-      "background:rgba(184,29,74,0.06)",
-      "border:1px solid rgba(184,29,74,0.14)",
+      "border-radius:20px",
+      "background:linear-gradient(180deg,rgba(184,29,74,0.10),rgba(184,29,74,0.03))",
+      "border:1px solid rgba(184,29,74,0.20)",
       "color:#7a1432",
       "text-align:center",
-      "font-size:13px",
-      "line-height:1.6"
+      "cursor:pointer",
+      "user-select:none",
+      "transition:transform 0.2s ease"
     ].join(";");
 
     const title = document.createElement("div");
     title.textContent = "معاً منذ ♥";
-    title.style.cssText = "font-weight:700;font-size:13px;margin-bottom:4px;letter-spacing:0.2px;";
+    title.style.cssText = "font-weight:800;font-size:16px;margin-bottom:10px;";
 
-    const timer = document.createElement("div");
-    timer.id = "couple-counter-values";
-    timer.style.cssText = "font-size:13px;font-weight:600;color:#5d0f26;";
+    const row = document.createElement("div");
+    row.style.cssText = "display:flex;gap:8px;justify-content:center;flex-wrap:nowrap;";
+
+    const y = createPill("سنوات", true);
+    const m = createPill("أشهر", true);
+    const d = createPill("أيام", true);
+    row.appendChild(y.pill);
+    row.appendChild(m.pill);
+    row.appendChild(d.pill);
+
+    const bdayBox = document.createElement("div");
+    bdayBox.style.cssText = [
+      "margin-top:12px",
+      "padding:10px 8px",
+      "border-radius:16px",
+      "background:rgba(255,255,255,0.72)",
+      "border:1px dashed rgba(184,29,74,0.25)"
+    ].join(";");
+
+    const bdayTitle = document.createElement("div");
+    bdayTitle.style.cssText = "font-size:12px;font-weight:700;color:#8e1439;margin-bottom:8px;";
+
+    const cdRow = document.createElement("div");
+    cdRow.style.cssText = "display:flex;gap:6px;justify-content:center;flex-wrap:nowrap;";
+
+    const cdD = createPill("يوم", false);
+    const cdH = createPill("ساعة", false);
+    const cdM = createPill("دقيقة", false);
+    const cdS = createPill("ثانية", false);
+    cdRow.appendChild(cdD.pill);
+    cdRow.appendChild(cdH.pill);
+    cdRow.appendChild(cdM.pill);
+    cdRow.appendChild(cdS.pill);
+
+    const bdayCelebrate = document.createElement("div");
+    bdayCelebrate.style.cssText = "display:none;font-size:14px;font-weight:800;color:#8e1439;line-height:1.6;";
+    bdayCelebrate.textContent = "17 جانفي · ذكرى ولادة سعيدة يا أغلى ما أملك ♥";
+
+    const replayBtn = document.createElement("button");
+    replayBtn.type = "button";
+    replayBtn.textContent = "إعادة عرض المفاجأة 🌹";
+    replayBtn.style.cssText = [
+      "display:none",
+      "margin:8px auto 0",
+      "padding:5px 12px",
+      "border-radius:999px",
+      "border:1px solid rgba(184,29,74,0.35)",
+      "background:#fff",
+      "color:#8e1439",
+      "font-size:11.5px",
+      "font-weight:700",
+      "cursor:pointer"
+    ].join(";");
+
+    replayBtn.addEventListener("click", function (ev) {
+      ev.stopPropagation();
+      triggerBirthdayBurst();
+    });
+
+    bdayBox.appendChild(bdayTitle);
+    bdayBox.appendChild(cdRow);
+    bdayBox.appendChild(bdayCelebrate);
+    bdayBox.appendChild(replayBtn);
+
+    const whisper = document.createElement("div");
+    whisper.textContent = whispers[0];
+    whisper.style.cssText = "margin-top:10px;font-size:12px;color:#5d0f26;opacity:0.9;";
 
     box.appendChild(title);
-    box.appendChild(timer);
-    secret.appendChild(box);
+    box.appendChild(row);
+    box.appendChild(bdayBox);
+    box.appendChild(whisper);
 
-    timer.textContent = computeDurationText(new Date());
-    scheduleNextMidnight(timer);
+    const buttonsRow = secret.querySelector("div");
+    if (buttonsRow && buttonsRow.parentNode === secret) {
+      secret.insertBefore(box, buttonsRow.nextSibling);
+    } else {
+      secret.appendChild(box);
+    }
+
+    let countdownInterval = null;
+
+    function updateDailyCounter() {
+      const now = new Date();
+      const parts = computeTogetherParts(now);
+      y.num.textContent = String(parts.years);
+      m.num.textContent = String(parts.months);
+      d.num.textContent = String(parts.days);
+
+      const isBday = isBirthdayToday(now);
+      syncBirthdayDecorations(isBday);
+
+      if (isBday) {
+        bdayTitle.style.display = "none";
+        cdRow.style.display = "none";
+        bdayCelebrate.style.display = "block";
+        replayBtn.style.display = "inline-block";
+
+        if (!burstTriggeredToday) {
+          burstTriggeredToday = true;
+          triggerBirthdayBurst();
+        }
+      } else {
+        bdayTitle.style.display = "block";
+        cdRow.style.display = "flex";
+        bdayCelebrate.style.display = "none";
+        replayBtn.style.display = "none";
+        bdayTitle.textContent = "عدّ تنازلي لذكرى ولادتها · 17 جانفي";
+      }
+    }
+
+    function updateCountdown() {
+      const now = new Date();
+      if (isBirthdayToday(now)) {
+        updateDailyCounter();
+        return;
+      }
+      const cd = computeCountdownParts(now);
+      cdD.num.textContent = String(cd.days);
+      cdH.num.textContent = String(cd.hours).padStart(2, "0");
+      cdM.num.textContent = String(cd.mins).padStart(2, "0");
+      cdS.num.textContent = String(cd.secs).padStart(2, "0");
+    }
+
+    box.addEventListener("click", function () {
+      whisperIndex = (whisperIndex + 1) % whispers.length;
+      whisper.textContent = whispers[whisperIndex];
+      box.style.transform = "scale(0.985)";
+      setTimeout(() => (box.style.transform = "scale(1)"), 160);
+    });
+
+    updateDailyCounter();
+    updateCountdown();
+    scheduleNextMidnight(updateDailyCounter);
+
+    if (!isBirthdayToday(new Date())) {
+      countdownInterval = setInterval(updateCountdown, 1000);
+    }
 
     if (observer) observer.disconnect();
   }
 
-  const observer = new MutationObserver(mountCounter);
+  const observer = new MutationObserver(mountExperience);
   observer.observe(document.body, { childList: true, subtree: true });
-  mountCounter();
+  mountExperience();
 })();
 </script>
 </body>
