@@ -350,6 +350,85 @@ if (!document.getElementById("hands-photo")) {
       document.getElementById(id).style.display = "block";
     }
   </script>
+<script>
+(function () {
+  const revealedIds = new WeakSet();
+  const messages = ["أحبك", "معاً", "♥", "للأبد"];
+  let msgIndex = 0;
 
+  function revealInk(el) {
+    if (!el || revealedIds.has(el)) return;
+    revealedIds.add(el);
+
+    el.style.opacity = "0";
+    el.style.filter = "blur(10px)";
+    el.style.transform = "translateY(10px) scale(0.985)";
+    el.style.transition = "opacity 1.25s ease, filter 1.45s ease, transform 1.25s ease";
+    el.style.willChange = "opacity, filter, transform";
+
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        el.style.opacity = "1";
+        el.style.filter = "blur(0px)";
+        el.style.transform = "translateY(0) scale(1)";
+      });
+    });
+  }
+
+  function scanSecretContent() {
+    const secret = document.getElementById("secret-content");
+    if (!secret) return;
+
+    const hands = document.getElementById("hands-photo");
+    if (hands) revealInk(hands);
+
+    secret.querySelectorAll("img").forEach(revealInk);
+  }
+
+  const observer = new MutationObserver(scanSecretContent);
+  observer.observe(document.body, { childList: true, subtree: true });
+  scanSecretContent();
+
+  function spawnTouchPulse(x, y) {
+    const text = messages[msgIndex % messages.length];
+    msgIndex++;
+
+    const ring = document.createElement("span");
+    ring.style.cssText = `position:fixed;left:${x}px;top:${y}px;width:16px;height:16px;border-radius:999px;border:1.5px solid rgba(184,29,74,0.55);transform:translate(-50%,-50%) scale(0.4);pointer-events:none;z-index:9999;transition:all 0.75s ease-out;opacity:0.9;`;
+    document.body.appendChild(ring);
+
+    const floatEl = document.createElement("span");
+    floatEl.textContent = text === "♥" ? "♥" : `${text} ♥`;
+    floatEl.style.cssText = `position:fixed;left:${x}px;top:${y - 8}px;transform:translate(-50%,-50%);font-size:${text === "♥" ? "22px" : "13px"};font-weight:600;color:#b81d4a;text-shadow:0 2px 10px rgba(255,255,255,0.85);pointer-events:none;z-index:10000;transition:all 0.95s ease-out;opacity:1;white-space:nowrap;`;
+    document.body.appendChild(floatEl);
+
+    requestAnimationFrame(() => {
+      ring.style.transform = "translate(-50%,-50%) scale(3.2)";
+      ring.style.opacity = "0";
+
+      floatEl.style.top = `${y - 68}px`;
+      floatEl.style.opacity = "0";
+      floatEl.style.transform = "translate(-50%,-50%) scale(1.15)";
+    });
+
+    setTimeout(() => {
+      ring.remove();
+      floatEl.remove();
+    }, 1000);
+
+    if (navigator.vibrate) {
+      navigator.vibrate(10);
+    }
+  }
+
+  document.addEventListener("pointerdown", function (e) {
+    const target = e.target;
+    if (!target) return;
+    if (target.tagName === "IMG" || target.closest("#hands-photo")) {
+      spawnTouchPulse(e.clientX, e.clientY);
+    }
+  }, { passive: true });
+})();
+</script>
 </body>
 </html>
