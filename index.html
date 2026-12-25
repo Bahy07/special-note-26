@@ -310,13 +310,28 @@ function checkName() {
       burstHearts();
       startCelebration();
       typeWriter("love-title", "أحبكِ جداً ❤️", 110);
-      if (!document.getElementById("hands-photo")) {
+if (!document.getElementById("hands-photo")) {
+  const wrap = document.createElement("div");
+  wrap.id = "hands-photo";
+  wrap.style.cssText = "position:relative;margin:24px auto 0;padding:0 18px;max-width:390px;display:flex;justify-content:center;align-items:center;";
+
+  const leftDecor = document.createElement("span");
+  leftDecor.textContent = "✦ ♥ ✦";
+  leftDecor.style.cssText = "position:absolute;left:2px;top:50%;transform:translateY(-50%) rotate(-90deg);font-size:11px;letter-spacing:6px;color:rgba(168,28,67,0.28);pointer-events:none;user-select:none;";
+
+  const rightDecor = document.createElement("span");
+  rightDecor.textContent = "✦ ♥ ✦";
+  rightDecor.style.cssText = "position:absolute;right:2px;top:50%;transform:translateY(-50%) rotate(90deg);font-size:11px;letter-spacing:6px;color:rgba(168,28,67,0.28);pointer-events:none;user-select:none;";
+
   const img = document.createElement("img");
-  img.id = "hands-photo";
   img.src = "hands.jpg";
   img.alt = "أيدينا معاً";
- img.style.cssText = "display:block;margin:28px auto 0;width:100%;max-width:420px;aspect-ratio:4/5;object-fit:cover;object-position:center 65%;border:none;box-shadow:none;border-radius:0;-webkit-mask-image:radial-gradient(ellipse 74% 76% at 50% 50%,#000 56%,transparent 100%);mask-image:radial-gradient(ellipse 74% 76% at 50% 50%,#000 56%,transparent 100%);";
-  secret.appendChild(img);
+  img.style.cssText = "display:block;width:100%;max-width:340px;aspect-ratio:4/5;object-fit:cover;object-position:center 65%;border:none;box-shadow:none;border-radius:16px;-webkit-mask-image:radial-gradient(ellipse 82% 84% at 50% 48%,#000 62%,transparent 100%);mask-image:radial-gradient(ellipse 82% 84% at 50% 48%,#000 62%,transparent 100%);";
+
+  wrap.appendChild(leftDecor);
+  wrap.appendChild(img);
+  wrap.appendChild(rightDecor);
+  secret.appendChild(wrap);
 }
     }, 2400);
   } else {
