@@ -910,21 +910,29 @@ let isBirthdaySceneRunning = false;
           burstTriggeredToday = true;
           triggerBirthdayBurst();
         }
-      } else {
-        bdayTitle.style.display = "block";
-        cdRow.style.display = "flex";
-        bdayCelebrate.style.display = "none";
-        replayBtn.style.display = "none";
-        bdayTitle.textContent = "عدّ تنازلي لذكرى ولادتها · 17 جانفي";
-      }
-    }
+   } else {
+   const showBirthdayCountdown = now < new Date(2027, 0, 18, 0, 0, 0, 0);
 
+   if (showBirthdayCountdown) {
+     bdayTitle.style.display = "block";
+     cdRow.style.display = "flex";
+     bdayCelebrate.style.display = "none";
+     replayBtn.style.display = "none";
+     bdayTitle.textContent = "عدّ تنازلي لذكرى ولادتها · 17 جانفي";
+   } else {
+     bdayTitle.style.display = "none";
+     cdRow.style.display = "none";
+     bdayCelebrate.style.display = "none";
+     replayBtn.style.display = "none";
+   }
+ }
     function updateCountdown() {
       const now = new Date();
       if (isBirthdayToday(now)) {
         updateDailyCounter();
         return;
       }
+      if (now >= new Date(2027, 0, 18, 0, 0, 0, 0)) return;
       const cd = computeCountdownParts(now);
       cdD.num.textContent = String(cd.days);
       cdH.num.textContent = String(cd.hours).padStart(2, "0");
