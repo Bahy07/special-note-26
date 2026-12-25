@@ -565,13 +565,7 @@ if (!document.getElementById("hands-photo")) {
 function triggerBirthdayBurst() {
     if (prefersReducedMotion) return;
 
-    const DURATION_MS = 3800;
-    const words = [
-      "17 جانفي",
-      "أغلى ما أملك",
-      "كل عام وقلبكِ بخير",
-      "ذكرى ولادة سعيدة"
-    ];
+    const TOTAL_MS = 27200;
     const roses = ["🌹", "🌷", "🌸", "💐"];
     const hearts = ["♥", "💖", "🩷"];
 
@@ -582,17 +576,154 @@ function triggerBirthdayBurst() {
       "pointer-events:none",
       "z-index:99997",
       "overflow:hidden",
-      "background:radial-gradient(circle at 50% 50%,rgba(255,214,228,0.42),rgba(184,29,74,0.16) 58%,rgba(122,20,50,0.28) 100%)",
-      "box-shadow:inset 0 0 90px rgba(184,29,74,0.28)",
+      "background:radial-gradient(circle at 50% 50%,rgba(255,214,228,0.44),rgba(184,29,74,0.16) 58%,rgba(122,20,50,0.30) 100%)",
+      "box-shadow:inset 0 0 110px rgba(184,29,74,0.28)",
       "opacity:0",
-      "transition:opacity 0.45s ease"
+      "transition:opacity 0.9s ease"
     ].join(";");
 
     const frag = document.createDocumentFragment();
 
-    // قلوب كلاسيكية كبيرة تتوسع من منتصف الشاشة
-    [0, 1, 2].forEach((idx) => {
+    function spawnHeartScene(delayMs, lifeMs, sizePx, targetScale, icon) {
       const heart = document.createElement("div");
+      heart.textContent = icon;
+      heart.style.cssText = [
+        "position:absolute",
+        "left:50%",
+        "top:50%",
+        "color:#b81d4a",
+        `font-size:${sizePx}px`,
+        "line-height:1",
+        "text-shadow:0 14px 36px rgba(184,29,74,0.30)",
+        "transform:translate(-50%,-50%) scale(0.22)",
+        "opacity:0",
+        `transition:transform ${lifeMs * 0.78}ms cubic-bezier(0.16,0.88,0.32,1),opacity ${lifeMs * 0.32}ms ease`
+      ].join(";");
+      frag.appendChild(heart);
+
+      setTimeout(() => {
+        heart.style.opacity = "0.86";
+        heart.style.transform = `translate(-50%,-50%) scale(${targetScale})`;
+      }, delayMs);
+
+      setTimeout(() => {
+        heart.style.opacity = "0";
+      }, delayMs + lifeMs * 0.68);
+
+      setTimeout(() => heart.remove(), delayMs + lifeMs + 300);
+    }
+
+    function spawnRoseRing(delayMs, lifeMs, count, radiusMin, radiusMax) {
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + (i % 2) * 0.1;
+        const radius = radiusMin + ((i * 37) % Math.max(1, radiusMax - radiusMin));
+        const tx = Math.cos(angle) * radius;
+        const ty = Math.sin(angle) * radius;
+        const rot = (i % 2 === 0 ? 1 : -1) * (26 + (i % 4) * 12);
+
+        const rose = document.createElement("span");
+        rose.textContent = roses[i % roses.length];
+        rose.style.cssText = [
+          "position:absolute",
+          "left:50%",
+          "top:50%",
+          `font-size:${22 + (i % 3) * 7}px`,
+          "transform:translate(-50%,-50%) scale(0.28) rotate(0deg)",
+          "opacity:0",
+          `transition:transform ${lifeMs * 0.8}ms cubic-bezier(0.18,0.85,0.28,1),opacity ${lifeMs * 0.3}ms ease`
+        ].join(";");
+        frag.appendChild(rose);
+
+        setTimeout(() => {
+          rose.style.opacity = "0.94";
+          rose.style.transform = `translate(calc(-50% + ${tx.toFixed(0)}px),calc(-50% + ${ty.toFixed(0)}px)) scale(1.12) rotate(${rot}deg)`;
+        }, delayMs + (i % 6) * 110);
+
+        setTimeout(() => {
+          rose.style.opacity = "0";
+        }, delayMs + lifeMs * 0.68);
+
+        setTimeout(() => rose.remove(), delayMs + lifeMs + 300);
+      }
+    }
+
+    function spawnWordPair(delayMs, lifeMs, firstText, secondText) {
+      const slots = [
+        { text: firstText, x: 0, y: -128, driftY: -152 },
+        { text: secondText, x: 0, y: 130, driftY: 154 }
+      ];
+
+      slots.forEach((slot, idx) => {
+        const tag = document.createElement("div");
+        tag.textContent = slot.text;
+        tag.style.cssText = [
+          "position:absolute",
+          "left:50%",
+          "top:50%",
+          "padding:7px 16px",
+          "border-radius:999px",
+          "background:rgba(255,248,250,0.94)",
+          "border:1px solid rgba(184,29,74,0.30)",
+          "box-shadow:0 10px 26px rgba(184,29,74,0.18)",
+          "color:#8e1439",
+          "font-size:14px",
+          "font-weight:800",
+          "white-space:nowrap",
+          "transform:translate(-50%,-50%) scale(0.82)",
+          "opacity:0",
+          `transition:transform ${lifeMs * 0.84}ms ease-out,opacity ${lifeMs * 0.28}ms ease`
+        ].join(";");
+        frag.appendChild(tag);
+
+        setTimeout(() => {
+          tag.style.opacity = "1";
+          tag.style.transform = `translate(calc(-50% + ${slot.x}px),calc(-50% + ${slot.y}px)) scale(1.05)`;
+        }, delayMs + idx * 220);
+
+        setTimeout(() => {
+          tag.style.transform = `translate(calc(-50% + ${slot.x}px),calc(-50% + ${slot.driftY}px)) scale(1)`;
+          tag.style.opacity = "0";
+        }, delayMs + lifeMs * 0.68);
+
+        setTimeout(() => tag.remove(), delayMs + lifeMs + 300);
+      });
+    }
+
+    // المشهد 1: افتتاحية الورد والنبضة الأولى
+    spawnHeartScene(150, 5200, 92, 1.35, hearts[0]);
+    spawnRoseRing(250, 5000, 16, 95, 200);
+
+    // المشهد 2: قلب أعمق + أول عبارتين
+    spawnHeartScene(4800, 6200, 128, 1.62, hearts[1]);
+    spawnWordPair(5100, 5600, "17 جانفي", "أغلى ما أملك");
+
+    // المشهد 3: بستان أوسع + تهنئة اليوم
+    spawnRoseRing(10500, 6400, 22, 125, 270);
+    spawnWordPair(10800, 5800, "كل عام وقلبكِ بخير", "ذكرى ولادة سعيدة");
+
+    // المشهد 4: نبضة شاعرية ثانية
+    spawnHeartScene(16500, 5800, 114, 1.5, hearts[2]);
+    spawnWordPair(16800, 5100, "من 25 مايو", "إلى ما لا نهاية");
+
+    // المشهد 5: ختام هادئ وتلاشي
+    spawnRoseRing(21800, 4800, 16, 85, 190);
+    spawnHeartScene(22200, 4600, 96, 1.25, hearts[0]);
+
+    overlay.appendChild(frag);
+    document.body.appendChild(overlay);
+
+    requestAnimationFrame(() => {
+      overlay.style.opacity = "1";
+    });
+
+    setTimeout(() => {
+      overlay.style.opacity = "0";
+    }, TOTAL_MS - 1600);
+
+    setTimeout(() => {
+      overlay.remove();
+    }, TOTAL_MS + 350);
+  }
       heart.textContent = hearts[idx % hearts.length];
       heart.style.cssText = [
         "position:absolute",
