@@ -310,6 +310,14 @@ function checkName() {
       burstHearts();
       startCelebration();
       typeWriter("love-title", "أحبكِ جداً ❤️", 110);
+      if (!document.getElementById("hands-photo")) {
+  const img = document.createElement("img");
+  img.id = "hands-photo";
+  img.src = "hands.jpg";
+  img.alt = "أيدينا معاً";
+  img.style.cssText = "width:100%;max-width:320px;aspect-ratio:4/5;object-fit:cover;object-position:center 65%;border-radius:18px;margin-top:24px;border:2px solid rgba(168,28,67,0.14);box-shadow:0 10px 24px rgba(168,28,67,0.14);";
+  secret.appendChild(img);
+}
     }, 2400);
   } else {
     errorMsg.innerText = "عذرا! يبدو انكي لستي الاميرة المطلوبة😉 المكان يتسع لأميرتي فقط😌";
