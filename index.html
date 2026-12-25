@@ -385,5 +385,112 @@ if (!document.getElementById("hands-photo")) {
   }, { passive: true });
 })();
 </script>
+  <script>
+(function () {
+  if (window.__coupleCounterReady) return;
+  window.__coupleCounterReady = true;
+
+  const START_YEAR = 2024;
+  const START_MONTH_INDEX = 4; // مايو = 4
+  const START_DAY = 25;
+  const START_DATE = new Date(START_YEAR, START_MONTH_INDEX, START_DAY, 0, 0, 0).getTime();
+
+  let midnightTimer = null;
+
+  function formatUnit(value, singular, dual, plural) {
+    if (value === 1) return `1 ${singular}`;
+    if (value === 2) return dual;
+    return `${value} ${plural}`;
+  }
+
+  function computeDurationText(now) {
+    if (now.getTime() < START_DATE) return "0 أيام";
+
+    let years = now.getFullYear() - START_YEAR;
+    let months = now.getMonth() - START_MONTH_INDEX;
+    let days = now.getDate() - START_DAY;
+
+    if (days < 0) {
+      months -= 1;
+      const prevMonthDays = new Date(now.getFullYear(), now.getMonth(), 0).getDate();
+      days += prevMonthDays;
+    }
+    if (months < 0) {
+      years -= 1;
+      months += 12;
+    }
+
+    const parts = [];
+    if (years > 0) parts.push(formatUnit(years, "سنة", "سنتان", "سنوات"));
+    if (months > 0) parts.push(formatUnit(months, "شهر", "شهران", "أشهر"));
+    if (days > 0 || parts.length === 0) {
+      parts.push(formatUnit(days, "يوم", "يومان", "أيام"));
+    }
+    return parts.join(" · ");
+  }
+
+  function scheduleNextMidnight(timerEl) {
+    if (midnightTimer) clearTimeout(midnightTimer);
+
+    const now = new Date();
+    const nextMidnight = new Date(
+      now.getFullYear(),
+      now.getMonth(),
+      now.getDate() + 1,
+      0, 0, 0, 50 // هامش 50ms لضمان دخول اليوم الجديد
+    );
+    const delay = Math.max(1000, nextMidnight.getTime() - now.getTime());
+
+    midnightTimer = setTimeout(function () {
+      timerEl.textContent = computeDurationText(new Date());
+      scheduleNextMidnight(timerEl);
+    }, delay);
+  }
+
+  function mountCounter() {
+    const secret = document.getElementById("secret-content");
+    if (!secret || document.getElementById("couple-live-counter")) return;
+
+    const box = document.createElement("div");
+    box.id = "couple-live-counter";
+    box.dir = "rtl";
+    box.style.cssText = [
+      "margin:16px auto 8px",
+      "padding:12px 14px",
+      "max-width:360px",
+      "width:100%",
+      "box-sizing:border-box",
+      "border-radius:16px",
+      "background:rgba(184,29,74,0.06)",
+      "border:1px solid rgba(184,29,74,0.14)",
+      "color:#7a1432",
+      "text-align:center",
+      "font-size:13px",
+      "line-height:1.6"
+    ].join(";");
+
+    const title = document.createElement("div");
+    title.textContent = "معاً منذ ♥";
+    title.style.cssText = "font-weight:700;font-size:13px;margin-bottom:4px;letter-spacing:0.2px;";
+
+    const timer = document.createElement("div");
+    timer.id = "couple-counter-values";
+    timer.style.cssText = "font-size:13px;font-weight:600;color:#5d0f26;";
+
+    box.appendChild(title);
+    box.appendChild(timer);
+    secret.appendChild(box);
+
+    timer.textContent = computeDurationText(new Date());
+    scheduleNextMidnight(timer);
+
+    if (observer) observer.disconnect();
+  }
+
+  const observer = new MutationObserver(mountCounter);
+  observer.observe(document.body, { childList: true, subtree: true });
+  mountCounter();
+})();
+</script>
 </body>
 </html>
