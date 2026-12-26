@@ -944,49 +944,52 @@ function triggerBirthdayBurst() {
 body {
   animation: softReveal 0.7s ease-out both;
 }
-/* إطار عصري مزخرف حول .box + إضاءة داخلية ناعمة */
+/* تجويف مرآة متصل + إضاءة دافئة + وردة في الزاوية العلوية */
 .box,
 #secret-content.box {
   position: relative;
-  border: 2px solid rgba(235, 185, 198, 0.85) !important;
+  overflow: visible !important;
+  border: 14px solid transparent !important;
+  border-radius: 10px !important;
+  background-clip: padding-box;
   box-shadow:
-    inset 0 0 48px rgba(255, 245, 248, 0.96),
-    inset 0 0 18px rgba(255, 190, 210, 0.55),
-    0 0 0 6px rgba(255, 240, 245, 0.9),
-    0 0 0 8px rgba(212, 154, 82, 0.45),
-    0 16px 38px rgba(180, 60, 100, 0.14) !important;
-  transition: box-shadow 0.35s ease, border-color 0.35s ease;
+    inset 0 0 55px rgba(255, 236, 205, 0.92),
+    inset 0 0 18px rgba(214, 178, 132, 0.55),
+    0 0 0 10px rgba(235, 224, 208, 0.95),
+    0 0 0 12px rgba(95, 108, 98, 0.55),
+    0 24px 60px rgba(28, 22, 18, 0.35) !important;
 }
 
-/* زخرفة عصرية ناعمة في الزوايا الأربع */
-.box::before,
+/* جدار المرآة الممتد حول البطاقة */
 .box::after {
-  content: "✦";
+  content: "";
   position: absolute;
-  color: rgba(212, 154, 82, 0.85);
-  font-size: 16px;
-  line-height: 1;
+  inset: -26px;
+  border-radius: 14px;
   pointer-events: none;
-}
-
-.box::before {
-  top: 8px;
-  right: 12px;
-}
-
-.box::after {
-  bottom: 8px;
-  left: 12px;
-}
-
-.box:hover {
-  border-color: rgba(212, 154, 82, 0.85) !important;
+  z-index: -1;
+  background:
+    linear-gradient(135deg, rgba(255,255,255,0.55), rgba(140,150,142,0.22) 45%, rgba(245,228,198,0.5)) border-box,
+    radial-gradient(circle at 50% 50%, rgba(255,244,220,0.85), rgba(110,104,96,0.65) 75%, rgba(55,58,54,0.85));
   box-shadow:
-    inset 0 0 60px rgba(255, 248, 250, 1),
-    inset 0 0 24px rgba(255, 180, 204, 0.68),
-    0 0 0 6px rgba(255, 242, 247, 0.95),
-    0 0 0 9px rgba(212, 154, 82, 0.62),
-    0 20px 46px rgba(180, 60, 100, 0.2) !important;
+    inset 0 0 38px rgba(255, 238, 205, 0.75),
+    0 18px 45px rgba(0, 0, 0, 0.25);
+}
+
+/* وردة وأوراق ناعمة في الزاوية العلوية */
+.box::before {
+  content: "";
+  position: absolute;
+  top: -22px;
+  left: -18px;
+  width: 150px;
+  height: 150px;
+  pointer-events: none;
+  z-index: 5;
+  background-repeat: no-repeat;
+  background-size: contain;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 160'%3E%3Cg fill='none' stroke-linecap='round'%3E%3Cpath d='M12 12 C48 32, 72 68, 96 118' stroke='%234b6b46' stroke-width='4'/%3E%3Cellipse cx='34' cy='58' rx='22' ry='10' transform='rotate(-38 34 58)' fill='%235a7d52'/%3E%3Cellipse cx='72' cy='28' rx='20' ry='9' transform='rotate(-14 72 28)' fill='%234b6b46'/%3E%3Ccircle cx='68' cy='66' r='24' fill='%239e1b32'/%3E%3Cpath d='M52 66 C52 52, 84 52, 84 66 C84 82, 54 86, 54 68' fill='%23c82846'/%3E%3Ccircle cx='106' cy='42' r='4' fill='%23fff8f4'/%3E%3Ccircle cx='120' cy='54' r='3.5' fill='%23fff8f4'/%3E%3C/g%3E%3C/svg%3E");
+  filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.28));
 }
 </style>
 </body>
