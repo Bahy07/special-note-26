@@ -944,52 +944,54 @@ function triggerBirthdayBurst() {
 body {
   animation: softReveal 0.7s ease-out both;
 }
-/* تجويف مرآة متصل + إضاءة دافئة + وردة في الزاوية العلوية */
+/* تجويف (حفرة) بخطوط زوايا مرآة حقيقية + إضاءة دافئة */
+body {
+  padding: 50px 20px !important;
+  background: #ede1d8 !important;
+}
+
 .box,
 #secret-content.box {
   position: relative;
   overflow: visible !important;
-  border: 14px solid transparent !important;
-  border-radius: 10px !important;
-  background-clip: padding-box;
+  background: #fbf4ef !important;
+  border: 1px solid rgba(255, 255, 255, 0.9) !important;
+  border-radius: 4px !important;
   box-shadow:
-    inset 0 0 55px rgba(255, 236, 205, 0.92),
-    inset 0 0 18px rgba(214, 178, 132, 0.55),
-    0 0 0 10px rgba(235, 224, 208, 0.95),
-    0 0 0 12px rgba(95, 108, 98, 0.55),
-    0 24px 60px rgba(28, 22, 18, 0.35) !important;
+    /* إضاءة دافئة على حواف البطاقة الداخلية */
+    0 0 35px rgba(255, 228, 195, 0.95),
+    /* عمق الحفرة حول البطاقة */
+    0 0 0 38px rgba(215, 200, 188, 0.55),
+    /* إطار الزجاج الخارجي للحفرة */
+    0 0 0 44px rgba(105, 118, 108, 0.55),
+    /* ظل السقوط على الحائط */
+    0 25px 60px rgba(45, 32, 22, 0.35) !important;
 }
 
-/* جدار المرآة الممتد حول البطاقة */
+/* جدران المرآة المائلة مع الخطوط القطرية في الزوايا */
 .box::after {
   content: "";
   position: absolute;
-  inset: -26px;
-  border-radius: 14px;
+  inset: -44px;
   pointer-events: none;
-  z-index: -1;
+  z-index: 2;
+  border: 1px solid rgba(255, 255, 255, 0.65);
   background:
-    linear-gradient(135deg, rgba(255,255,255,0.55), rgba(140,150,142,0.22) 45%, rgba(245,228,198,0.5)) border-box,
-    radial-gradient(circle at 50% 50%, rgba(255,244,220,0.85), rgba(110,104,96,0.65) 75%, rgba(55,58,54,0.85));
-  box-shadow:
-    inset 0 0 38px rgba(255, 238, 205, 0.75),
-    0 18px 45px rgba(0, 0, 0, 0.25);
+    /* خطوط الزوايا القطرية (التي تصنع شكل الحفرة) */
+    linear-gradient(to bottom right, transparent 49.4%, rgba(65, 70, 62, 0.65) 49.8%, rgba(255,255,255,0.6) 50.2%, transparent 50.6%) top left / 44px 44px no-repeat,
+    linear-gradient(to bottom left, transparent 49.4%, rgba(65, 70, 62, 0.65) 49.8%, rgba(255,255,255,0.6) 50.2%, transparent 50.6%) top right / 44px 44px no-repeat,
+    linear-gradient(to top right, transparent 49.4%, rgba(65, 70, 62, 0.65) 49.8%, rgba(255,255,255,0.6) 50.2%, transparent 50.6%) bottom left / 44px 44px no-repeat,
+    linear-gradient(to top left, transparent 49.4%, rgba(65, 70, 62, 0.65) 49.8%, rgba(255,255,255,0.6) 50.2%, transparent 50.6%) bottom right / 44px 44px no-repeat,
+    /* لمعة المرآة على الجدران الأربعة */
+    linear-gradient(180deg, rgba(255,255,255,0.55) 0%, transparent 18%) top / 100% 44px no-repeat,
+    linear-gradient(0deg, rgba(255,255,255,0.45) 0%, transparent 25%) bottom / 100% 44px no-repeat,
+    linear-gradient(90deg, rgba(255,255,255,0.5) 0%, transparent 22%) left / 44px 100% no-repeat,
+    linear-gradient(-90deg, rgba(255,255,255,0.5) 0%, transparent 22%) right / 44px 100% no-repeat;
 }
 
-/* وردة وأوراق ناعمة في الزاوية العلوية */
+/* إخفاء الوردة الكرتونية القديمة مؤقتاً */
 .box::before {
-  content: "";
-  position: absolute;
-  top: -22px;
-  left: -18px;
-  width: 150px;
-  height: 150px;
-  pointer-events: none;
-  z-index: 5;
-  background-repeat: no-repeat;
-  background-size: contain;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 160'%3E%3Cg fill='none' stroke-linecap='round'%3E%3Cpath d='M12 12 C48 32, 72 68, 96 118' stroke='%234b6b46' stroke-width='4'/%3E%3Cellipse cx='34' cy='58' rx='22' ry='10' transform='rotate(-38 34 58)' fill='%235a7d52'/%3E%3Cellipse cx='72' cy='28' rx='20' ry='9' transform='rotate(-14 72 28)' fill='%234b6b46'/%3E%3Ccircle cx='68' cy='66' r='24' fill='%239e1b32'/%3E%3Cpath d='M52 66 C52 52, 84 52, 84 66 C84 82, 54 86, 54 68' fill='%23c82846'/%3E%3Ccircle cx='106' cy='42' r='4' fill='%23fff8f4'/%3E%3Ccircle cx='120' cy='54' r='3.5' fill='%23fff8f4'/%3E%3C/g%3E%3C/svg%3E");
-  filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.28));
+  content: none !important;
 }
 </style>
 </body>
