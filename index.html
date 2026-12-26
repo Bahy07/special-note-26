@@ -944,41 +944,49 @@ function triggerBirthdayBurst() {
 body {
   animation: softReveal 0.7s ease-out both;
 }
-/* إطار زخرفي كامل حول البطاقة + إضاءة داخلية ناعمة */
-.card,
+/* إطار عصري مزخرف حول .box + إضاءة داخلية ناعمة */
 .box,
-.note-card,
-[class*="card"] {
+#secret-content.box {
   position: relative;
-  border: 14px solid transparent !important;
-  border-image-source: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Cg fill='none' stroke='%23d49a52' stroke-width='1.5'%3E%3Cpath d='M2 24 C12 24, 12 2, 24 2 C36 2, 36 24, 46 24 C36 24, 36 46, 24 46 C12 46, 12 24, 2 24 Z'/%3E%3Ccircle cx='24' cy='24' r='3.2' fill='%23e8b4c4' stroke='none'/%3E%3Cpath d='M6 6 L14 14 M42 6 L34 14 M6 42 L14 34 M42 42 L34 34' stroke='%23c86d8a' stroke-width='1.2'/%3E%3C/g%3E%3C/svg%3E");
-  border-image-slice: 16;
-  border-image-repeat: round;
-  outline: none !important;
+  border: 2px solid rgba(235, 185, 198, 0.85) !important;
   box-shadow:
-    inset 0 0 46px rgba(255, 242, 246, 0.92),
-    0 14px 36px rgba(180, 60, 100, 0.14) !important;
-  transition: box-shadow 0.35s ease, transform 0.35s ease;
+    inset 0 0 48px rgba(255, 245, 248, 0.96),
+    inset 0 0 18px rgba(255, 190, 210, 0.55),
+    0 0 0 6px rgba(255, 240, 245, 0.9),
+    0 0 0 8px rgba(212, 154, 82, 0.45),
+    0 16px 38px rgba(180, 60, 100, 0.14) !important;
+  transition: box-shadow 0.35s ease, border-color 0.35s ease;
 }
 
-.card::before,
+/* زخرفة عصرية ناعمة في الزوايا الأربع */
 .box::before,
-.note-card::before,
-[class*="card"]::before,
-.card::after,
-.box::after,
-.note-card::after,
-[class*="card"]::after {
-  content: none !important;
+.box::after {
+  content: "✦";
+  position: absolute;
+  color: rgba(212, 154, 82, 0.85);
+  font-size: 16px;
+  line-height: 1;
+  pointer-events: none;
 }
 
-.card:hover,
-.box:hover,
-.note-card:hover,
-[class*="card"]:hover {
+.box::before {
+  top: 8px;
+  right: 12px;
+}
+
+.box::after {
+  bottom: 8px;
+  left: 12px;
+}
+
+.box:hover {
+  border-color: rgba(212, 154, 82, 0.85) !important;
   box-shadow:
-    inset 0 0 58px rgba(255, 247, 249, 1),
-    0 18px 44px rgba(180, 60, 100, 0.22) !important;
+    inset 0 0 60px rgba(255, 248, 250, 1),
+    inset 0 0 24px rgba(255, 180, 204, 0.68),
+    0 0 0 6px rgba(255, 242, 247, 0.95),
+    0 0 0 9px rgba(212, 154, 82, 0.62),
+    0 20px 46px rgba(180, 60, 100, 0.2) !important;
 }
 </style>
 </body>
