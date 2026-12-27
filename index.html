@@ -944,55 +944,57 @@ function triggerBirthdayBurst() {
 body {
   animation: softReveal 0.7s ease-out both;
 }
-/* تجويف (حفرة) بخطوط زوايا مرآة حقيقية + إضاءة دافئة */
-body {
-  padding: 50px 20px !important;
-  background: #ede1d8 !important;
-}
-
-.box,
-#secret-content.box {
-  position: relative;
-  overflow: visible !important;
-  background: #fbf4ef !important;
-  border: 1px solid rgba(255, 255, 255, 0.9) !important;
-  border-radius: 4px !important;
-  box-shadow:
-    /* إضاءة دافئة على حواف البطاقة الداخلية */
-    0 0 35px rgba(255, 228, 195, 0.95),
-    /* عمق الحفرة حول البطاقة */
-    0 0 0 38px rgba(215, 200, 188, 0.55),
-    /* إطار الزجاج الخارجي للحفرة */
-    0 0 0 44px rgba(105, 118, 108, 0.55),
-    /* ظل السقوط على الحائط */
-    0 25px 60px rgba(45, 32, 22, 0.35) !important;
-}
-
-/* جدران المرآة المائلة مع الخطوط القطرية في الزوايا */
-.box::after {
-  content: "";
-  position: absolute;
-  inset: -44px;
-  pointer-events: none;
-  z-index: 2;
-  border: 1px solid rgba(255, 255, 255, 0.65);
-  background:
-    /* خطوط الزوايا القطرية (التي تصنع شكل الحفرة) */
-    linear-gradient(to bottom right, transparent 49.4%, rgba(65, 70, 62, 0.65) 49.8%, rgba(255,255,255,0.6) 50.2%, transparent 50.6%) top left / 44px 44px no-repeat,
-    linear-gradient(to bottom left, transparent 49.4%, rgba(65, 70, 62, 0.65) 49.8%, rgba(255,255,255,0.6) 50.2%, transparent 50.6%) top right / 44px 44px no-repeat,
-    linear-gradient(to top right, transparent 49.4%, rgba(65, 70, 62, 0.65) 49.8%, rgba(255,255,255,0.6) 50.2%, transparent 50.6%) bottom left / 44px 44px no-repeat,
-    linear-gradient(to top left, transparent 49.4%, rgba(65, 70, 62, 0.65) 49.8%, rgba(255,255,255,0.6) 50.2%, transparent 50.6%) bottom right / 44px 44px no-repeat,
-    /* لمعة المرآة على الجدران الأربعة */
-    linear-gradient(180deg, rgba(255,255,255,0.55) 0%, transparent 18%) top / 100% 44px no-repeat,
-    linear-gradient(0deg, rgba(255,255,255,0.45) 0%, transparent 25%) bottom / 100% 44px no-repeat,
-    linear-gradient(90deg, rgba(255,255,255,0.5) 0%, transparent 22%) left / 44px 100% no-repeat,
-    linear-gradient(-90deg, rgba(255,255,255,0.5) 0%, transparent 22%) right / 44px 100% no-repeat;
-}
-
-/* إخفاء الوردة الكرتونية القديمة مؤقتاً */
-.box::before {
-  content: none !important;
-}
 </style>
+  <style>
+  body.unlocked-bg {
+    background: #e9dfd5 !important;
+  }
+
+  .mirror-frame-wrap {
+    position: relative;
+    max-width: 760px;
+    margin: 28px auto;
+    padding: 72px 58px;
+    background: url("./mirror-frame.jpg") center / 100% 100% no-repeat;
+    border-radius: 12px;
+    box-shadow: 0 24px 60px rgba(35, 26, 18, 0.25);
+  }
+
+  .mirror-frame-wrap > .box {
+    position: relative;
+    z-index: 2;
+    margin: 0 auto !important;
+    max-width: 500px;
+    background: rgba(251, 244, 239, 0.94) !important;
+    box-shadow: 0 0 36px rgba(255, 232, 192, 0.88) !important;
+  }
+
+  @media (max-width: 640px) {
+    .mirror-frame-wrap {
+      padding: 36px 20px;
+      margin: 16px auto;
+    }
+  }
+</style>
+
+<script>
+  (function () {
+    const box = document.querySelector("#secret-content.box") || document.querySelector(".box");
+    if (!box || box.parentElement.classList.contains("mirror-frame-wrap")) return;
+
+    const wrap = document.createElement("div");
+    wrap.className = "mirror-frame-wrap";
+    box.parentNode.insertBefore(wrap, box);
+    wrap.appendChild(box);
+
+    const syncVisibility = () => {
+      const visible = getComputedStyle(box).display !== "none";
+      wrap.style.display = visible ? "block" : "none";
+    };
+
+    syncVisibility();
+    setInterval(syncVisibility, 500);
+  })();
+</script>
 </body>
 </html>
